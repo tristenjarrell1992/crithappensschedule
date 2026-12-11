@@ -1,0 +1,1608 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Crit Happens · Legion Hours (Aion 2 NA West)</title>
+  <style>
+    :root {
+      --bg-body: #0b0c0f;
+      --bg-card: #14161c;
+      --bg-card-elevated: #1c1f28;
+      --bg-input: #101217;
+      --border-subtle: #262a36;
+      --text-main: #f3f4f6;
+      --text-muted: #9ca3af;
+      --text-dim: #6b7280;
+      --purple-primary: #5865f2;
+      --purple-bright: #7c85ff;
+      --purple-soft: rgba(88, 101, 242, 0.16);
+      --purple-glow: rgba(124, 133, 255, 0.35);
+      --your-hour-ring: #ffffff;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: var(--bg-body);
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      line-height: 1.45;
+      padding-bottom: 84px;
+    }
+
+    /* Top Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(11, 12, 15, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 2px solid var(--purple-primary);
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .clan-emblem {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: var(--purple-primary);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: #ffffff;
+      box-shadow: 0 4px 14px rgba(88, 101, 242, 0.4);
+      flex-shrink: 0;
+      user-select: none;
+    }
+
+    .clan-emblem .ch {
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      line-height: 1;
+    }
+
+    .clan-emblem .sub {
+      font-size: 6px;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      text-transform: uppercase;
+      opacity: 0.9;
+      margin-top: 2px;
+    }
+
+    .brand-title h1 {
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      color: #ffffff;
+    }
+
+    .brand-title p {
+      font-size: 11px;
+      color: var(--purple-bright);
+      font-weight: 600;
+      letter-spacing: 0.5px;
+    }
+
+    .status-pill {
+      font-size: 11px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: var(--bg-card-elevated);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+
+    .status-pill.connected {
+      border-color: rgba(124, 133, 255, 0.45);
+      color: #c7cbff;
+    }
+
+    /* Container */
+    .container {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    .server-note {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+    }
+
+    .counts-badge {
+      display: inline-block;
+      background: var(--bg-card-elevated);
+      border: 1px solid var(--border-subtle);
+      color: #e5e7eb;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      margin-bottom: 16px;
+      text-transform: uppercase;
+    }
+
+    /* Cards */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+
+    .section-label {
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 1.1px;
+      text-transform: uppercase;
+      color: var(--purple-bright);
+      margin-bottom: 4px;
+    }
+
+    .section-sub {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-bottom: 14px;
+    }
+
+    /* Search & Class Filters */
+    .search-box {
+      position: relative;
+      margin-bottom: 16px;
+    }
+
+    .search-box input {
+      width: 100%;
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 11px 14px 11px 38px;
+      color: var(--text-main);
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    .search-box input:focus {
+      border-color: var(--purple-bright);
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-dim);
+      font-size: 15px;
+      pointer-events: none;
+    }
+
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .class-pill {
+      background: var(--bg-card-elevated);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-main);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 7px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .class-pill:hover {
+      border-color: var(--purple-bright);
+    }
+
+    .class-pill.active {
+      background: var(--purple-primary);
+      border-color: var(--purple-bright);
+      color: #ffffff;
+      box-shadow: 0 2px 10px rgba(88, 101, 242, 0.35);
+    }
+
+    /* Shared Hours Highlight Banner */
+    .shared-banner {
+      display: none;
+      background: rgba(88, 101, 242, 0.14);
+      border: 1px solid var(--purple-bright);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+
+    .shared-banner.visible {
+      display: block;
+    }
+
+    .shared-banner-text {
+      font-size: 14px;
+      color: #ffffff;
+      font-weight: 500;
+      margin-bottom: 10px;
+    }
+
+    .btn-show-everyone {
+      background: var(--bg-card-elevated);
+      border: 1px solid var(--purple-bright);
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 7px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .btn-show-everyone:hover {
+      background: var(--purple-primary);
+    }
+
+    /* Weekly Heatmap Grid */
+    .heatmap-grid {
+      display: grid;
+      grid-template-columns: 54px repeat(7, 1fr);
+      gap: 4px;
+      align-items: center;
+      user-select: none;
+    }
+
+    .day-header {
+      text-align: center;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      padding-bottom: 6px;
+      letter-spacing: 0.5px;
+    }
+
+    .hour-label {
+      font-size: 11px;
+      color: var(--text-muted);
+      text-align: right;
+      padding-right: 8px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .heat-cell {
+      height: 32px;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      border: 2px solid transparent;
+      transition: transform 0.08s ease, box-shadow 0.12s ease;
+    }
+
+    .heat-cell:active {
+      transform: scale(0.94);
+    }
+
+    /* Purple Heat Levels */
+    .heat-0 { background: #181a22; color: #4b5563; }
+    .heat-1 { background: #23253a; color: #9ca3af; }
+    .heat-2 { background: #2f335c; color: #d1d5db; }
+    .heat-3 { background: #3e4585; color: #f3f4f6; }
+    .heat-4 { background: #4d57b5; color: #ffffff; }
+    .heat-5 { background: #5865f2; color: #ffffff; }
+    .heat-6 { background: #7c85ff; color: #0b0c0f; font-weight: 800; }
+
+    /* Your Hours Outline */
+    .heat-cell.your-hour {
+      border-color: var(--your-hour-ring);
+      box-shadow: inset 0 0 0 1px rgba(11, 12, 15, 0.5);
+    }
+
+    /* Dimmed state when highlighting shared hours with one player */
+    .heat-cell.dimmed {
+      opacity: 0.24;
+    }
+
+    .heat-cell.shared-lit {
+      opacity: 1 !important;
+      border-color: #ffffff;
+      box-shadow: 0 0 10px var(--purple-glow);
+    }
+
+    /* Legend */
+    .legend {
+      margin-top: 16px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    .legend-title {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+
+    .legend-scale {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+      text-align: center;
+      font-size: 10px;
+      color: var(--text-muted);
+    }
+
+    .legend-bar {
+      height: 8px;
+      border-radius: 4px;
+      margin-bottom: 4px;
+    }
+
+    .legend-your {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 12px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .legend-your-box {
+      width: 26px;
+      height: 14px;
+      border-radius: 4px;
+      border: 2px solid var(--your-hour-ring);
+      background: #23253a;
+    }
+
+    /* Best 3 Times */
+    .best-time-card {
+      background: var(--bg-card-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+    }
+
+    .best-time-card:hover {
+      border-color: var(--purple-bright);
+    }
+
+    .best-time-card.rank-1 {
+      border-color: var(--purple-bright);
+      background: rgba(88, 101, 242, 0.12);
+    }
+
+    .best-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .best-rank {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--purple-bright);
+      width: 18px;
+    }
+
+    .best-slot {
+      font-size: 15px;
+      font-weight: 700;
+      color: #ffffff;
+    }
+
+    .best-tz {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .best-count {
+      font-size: 20px;
+      font-weight: 800;
+      color: #ffffff;
+    }
+
+    /* Plays When You Do */
+    .overlap-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 10px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: background 0.15s;
+      gap: 12px;
+    }
+
+    .overlap-row:hover {
+      background: var(--bg-card-elevated);
+    }
+
+    .overlap-info {
+      min-width: 135px;
+      flex: 1;
+    }
+
+    .overlap-name {
+      font-size: 15px;
+      font-weight: 700;
+      color: #ffffff;
+    }
+
+    .overlap-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 165px;
+    }
+
+    .overlap-bar-wrap {
+      flex: 1;
+      max-width: 110px;
+      height: 8px;
+      background: #232632;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .overlap-bar-fill {
+      height: 100%;
+      background: var(--purple-bright);
+      border-radius: 999px;
+    }
+
+    .overlap-hours {
+      font-size: 14px;
+      font-weight: 700;
+      color: #e5e7eb;
+      min-width: 38px;
+      text-align: right;
+    }
+
+    /* Modal: Players You Can Bring */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.78);
+      z-index: 60;
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-sheet {
+      background: var(--bg-card);
+      border-top: 2px solid var(--purple-primary);
+      border-radius: 18px 18px 0 0;
+      width: 100%;
+      max-width: 680px;
+      max-height: 84vh;
+      overflow-y: auto;
+      padding: 20px 18px 28px;
+    }
+
+    @media (min-width: 640px) {
+      .modal-backdrop {
+        align-items: center;
+        padding: 16px;
+      }
+      .modal-sheet {
+        border: 1px solid var(--purple-primary);
+        border-radius: 16px;
+      }
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 14px;
+    }
+
+    .modal-kicker {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.9px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
+
+    .modal-title {
+      font-size: 22px;
+      font-weight: 800;
+      color: #ffffff;
+      margin-top: 2px;
+    }
+
+    .modal-close {
+      background: var(--bg-card-elevated);
+      border: 1px solid var(--border-subtle);
+      color: #ffffff;
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      font-size: 18px;
+      cursor: pointer;
+    }
+
+    .class-breakdown {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .breakdown-pill {
+      background: var(--bg-card-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #d1d5db;
+    }
+
+    .breakdown-pill span {
+      color: var(--purple-bright);
+      margin-left: 4px;
+    }
+
+    .roster-item {
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .roster-item:last-child {
+      border-bottom: none;
+    }
+
+    .roster-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 4px;
+    }
+
+    .roster-discord {
+      font-size: 14px;
+      font-weight: 700;
+      color: #e5e7eb;
+    }
+
+    .roster-updated {
+      font-size: 12px;
+      color: var(--text-dim);
+    }
+
+    .roster-char {
+      font-size: 14px;
+      color: var(--text-muted);
+      padding-left: 4px;
+      margin-top: 2px;
+    }
+
+    .roster-char .star {
+      color: var(--purple-bright);
+      margin-right: 4px;
+    }
+
+    .roster-char strong {
+      color: #ffffff;
+    }
+
+    /* ME Tab (Profile + Click-and-Drag Grid) */
+    .view-section {
+      display: none;
+    }
+
+    .view-section.active {
+      display: block;
+    }
+
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+      margin-bottom: 6px;
+    }
+
+    .form-input, .form-select {
+      width: 100%;
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 10px 12px;
+      color: #ffffff;
+      font-size: 14px;
+      outline: none;
+    }
+
+    .form-input:focus, .form-select:focus {
+      border-color: var(--purple-bright);
+    }
+
+    .tz-toggle {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .tz-btn {
+      background: var(--bg-card-elevated);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-muted);
+      padding: 10px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+    }
+
+    .tz-btn.active {
+      background: var(--purple-primary);
+      border-color: var(--purple-bright);
+      color: #ffffff;
+    }
+
+    .char-row {
+      display: grid;
+      grid-template-columns: 1fr 135px 36px;
+      gap: 8px;
+      margin-bottom: 8px;
+      align-items: center;
+    }
+
+    .btn-remove-char {
+      background: #23191d;
+      border: 1px solid #4c232d;
+      color: #fca5a5;
+      height: 38px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 700;
+    }
+
+    .btn-secondary {
+      background: var(--bg-card-elevated);
+      border: 1px solid var(--border-subtle);
+      color: #ffffff;
+      padding: 9px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-primary {
+      width: 100%;
+      background: var(--purple-primary);
+      border: 1px solid var(--purple-bright);
+      color: #ffffff;
+      padding: 13px;
+      border-radius: 12px;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      margin-top: 14px;
+      box-shadow: 0 4px 16px rgba(88, 101, 242, 0.35);
+    }
+
+    .btn-primary:hover {
+      background: #4752c4;
+    }
+
+    /* Editable Click-and-Drag Grid */
+    .edit-cell {
+      height: 32px;
+      border-radius: 6px;
+      background: #181a22;
+      border: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      color: transparent;
+      cursor: pointer;
+      touch-action: none;
+    }
+
+    .edit-cell.checked {
+      background: var(--purple-primary);
+      border-color: #ffffff;
+      color: #ffffff;
+      font-weight: 800;
+    }
+
+    .quick-actions {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 50;
+      background: rgba(11, 12, 15, 0.96);
+      backdrop-filter: blur(10px);
+      border-top: 2px solid var(--purple-primary);
+      display: flex;
+      justify-content: center;
+      gap: 48px;
+      padding: 8px 16px 12px;
+    }
+
+    .nav-item {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.7px;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+
+    .nav-item.active {
+      color: var(--purple-bright);
+    }
+
+    .nav-icon {
+      font-size: 18px;
+    }
+
+    .toast {
+      position: fixed;
+      top: 72px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--purple-primary);
+      color: #ffffff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      z-index: 80;
+      display: none;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.5);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Header -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="clan-emblem">
+        <span class="ch">CH</span>
+        <span class="sub">CRIT HAPPENS</span>
+      </div>
+      <div class="brand-title">
+        <h1>Crit Happens</h1>
+        <p>AION 2 GLOBAL · NA WEST (PT)</p>
+      </div>
+    </div>
+    <button id="syncStatusBtn" class="status-pill" onclick="switchTab('me')">Set My Hours</button>
+  </header>
+
+  <div id="toast" class="toast">Saved!</div>
+
+  <!-- TAB 1: HOURS (HEATMAP + BEST TIMES + PLAYS WHEN YOU DO) -->
+  <main id="view-hours" class="container view-section active">
+    <p class="server-note">
+      Server time is <strong>NA West (PT)</strong>. Counts are players: someone with multiple characters still counts once.
+    </p>
+    <div id="countsBadge" class="counts-badge">0 OF 0 PLAYERS · 0 CHARACTERS</div>
+
+    <!-- Search & Class Filter Card -->
+    <section class="card">
+      <div class="section-label">Search</div>
+      <div class="search-box">
+        <span class="search-icon">🔍</span>
+        <input
+          type="text"
+          id="searchInput"
+          placeholder="Character, class, or Discord name"
+          oninput="renderAll()"
+        />
+      </div>
+
+      <div class="section-label" style="margin-bottom: 10px;">Class</div>
+      <div id="classPills" class="pill-row"></div>
+    </section>
+
+    <!-- Weekly Heatmap Card -->
+    <section class="card" id="heatmapCard">
+      <div class="section-label">Weekly Heatmap</div>
+      <p class="section-sub">Click an hour to see who is available (PT)</p>
+
+      <!-- Shared Hours Banner (appears when clicking a player under Plays When You Do) -->
+      <div id="sharedBanner" class="shared-banner">
+        <div id="sharedBannerText" class="shared-banner-text"></div>
+        <button class="btn-show-everyone" onclick="clearSharedPlayer()">Show everyone</button>
+      </div>
+
+      <div id="heatmapGrid" class="heatmap-grid"></div>
+
+      <div class="legend">
+        <div class="legend-title">Players Available</div>
+        <div class="legend-scale" id="legendScale"></div>
+        <div class="legend-your">
+          <div class="legend-your-box"></div>
+          <span>Your hours</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Best Times Card -->
+    <section class="card">
+      <div class="section-label">Best Times</div>
+      <p class="section-sub">Top 3 hours for these filters</p>
+      <div id="bestTimesList"></div>
+    </section>
+
+    <!-- Plays When You Do Card -->
+    <section class="card">
+      <div class="section-label">Plays When You Do</div>
+      <p class="section-sub">Hours a week together · tap a player to light them up</p>
+      <div id="overlapList"></div>
+    </section>
+  </main>
+
+  <!-- TAB 2: ME (PROFILE, TIME ZONE, CHARACTERS & CLICK-AND-DRAG GRID) -->
+  <section id="view-me" class="container view-section">
+    <div class="card">
+      <div class="section-label">Your Profile</div>
+      <p class="section-sub">Enter your Discord name and Aion 2 character(s).</p>
+
+      <div class="form-group">
+        <label class="form-label">Discord Name</label>
+        <input type="text" id="meDiscord" class="form-input" placeholder="e.g. Tristen" />
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Your Local Time Zone</label>
+        <div class="tz-toggle">
+          <button type="button" id="tzPT" class="tz-btn active" onclick="setEditorTZ('PT')">
+            Pacific Time (PT · Server)
+          </button>
+          <button type="button" id="tzET" class="tz-btn" onclick="setEditorTZ('ET')">
+            Eastern Time (ET · +3h)
+          </button>
+        </div>
+        <p id="tzHelperText" style="font-size: 12px; color: var(--text-muted); margin-top: 6px;">
+          Grid below is in Pacific Time (NA West Server Time).
+        </p>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Characters (First is ★ Main, optional Alts below)</label>
+        <div id="charInputsContainer"></div>
+        <button type="button" class="btn-secondary" onclick="addCharacterRow()">+ Add Alt</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-label">Your Weekly Gaming Hours</div>
+      <p class="section-sub" id="editGridSub">Tap or click-and-drag across the hours you normally play.</p>
+
+      <div class="quick-actions">
+        <button type="button" class="btn-secondary" onclick="clearEditorHours()">Clear All</button>
+      </div>
+
+      <div id="editGrid" class="heatmap-grid"></div>
+
+      <button type="button" class="btn-primary" onclick="saveMyProfile()">Save My Schedule</button>
+    </div>
+  </section>
+
+  <!-- Modal: Players You Can Bring -->
+  <div id="hourModal" class="modal-backdrop" onclick="closeHourModal(event)">
+    <div class="modal-sheet" onclick="event.stopPropagation()">
+      <div class="modal-header">
+        <div>
+          <div id="modalKicker" class="modal-kicker">EVERY WEDNESDAY · SERVER TIME (PT)</div>
+          <div id="modalTitle" class="modal-title">Wednesday 7 PM–8 PM</div>
+        </div>
+        <button class="modal-close" onclick="closeHourModal()">✕</button>
+      </div>
+
+      <div class="section-label" style="margin-bottom: 8px;">Players You Can Bring</div>
+      <div id="modalClassBreakdown" class="class-breakdown"></div>
+
+      <div id="modalAvailableHeader" class="section-label" style="margin-bottom: 10px;">Available 0 players</div>
+      <div id="modalRosterList"></div>
+    </div>
+  </div>
+
+  <!-- Bottom Navigation -->
+  <nav class="bottom-nav">
+    <button id="nav-hours" class="nav-item active" onclick="switchTab('hours')">
+      <span class="nav-icon">▦</span>
+      <span>Hours</span>
+    </button>
+    <button id="nav-me" class="nav-item" onclick="switchTab('me')">
+      <span class="nav-icon">👤</span>
+      <span>Me</span>
+    </button>
+  </nav>
+
+  <!-- Firebase Realtime Database SDK -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
+    import { getDatabase, ref, onValue, set } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-database.js";
+
+    // =========================================================================
+    // PASTE YOUR FREE FIREBASE CONFIG BELOW (FROM STEP 2 OF THE SETUP GUIDE)
+    // =========================================================================
+    const firebaseConfig = {
+      apiKey: "AIzaSyACuENRIgJPlZCNmk3CKukdMF7lZEMgrDg",
+      authDomain: "aion-2---crit-happens.firebaseapp.com",
+      databaseURL: "https://aion-2---crit-happens-default-rtdb.firebaseio.com",
+      projectId: "aion-2---crit-happens",
+      storageBucket: "aion-2---crit-happens.firebasestorage.app",
+      messagingSenderId: "18836529999",
+      appId: "1:18836529999:web:38f19e877848c8cd2b1b3a",
+      measurementId: "G-E78Y4PSV3Q"
+    };
+    // =========================================================================
+
+    const AION2_CLASSES = [
+      "Templar",
+      "Gladiator",
+      "Assassin",
+      "Ranger",
+      "Chanter",
+      "Cleric",
+      "Sorcerer",
+      "Spiritmaster",
+      "Brawler"
+    ];
+
+    const DAYS = ["MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN"];
+    const FULL_DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
+
+    let selectedClass = "All";
+    let highlightedPlayerId = null;
+    let editorTZ = "PT"; // "PT" or "ET"
+    let editorSlotsPT = new Set(); // Always stored canonically as "dayIdx-hourPT" (0-6, 0-23)
+    let isDragging = false;
+    let dragPaintState = true;
+
+    let myPlayerId = localStorage.getItem("ch_player_id") || ("player_" + Math.random().toString(36).slice(2, 10));
+    localStorage.setItem("ch_player_id", myPlayerId);
+
+    // Sample starter data so the grid looks alive before members add theirs
+    let playersData = {
+      sample_1: {
+        id: "sample_1",
+        discord: "Kaelen",
+        updatedAt: Date.now() - 3600 * 1000 * 5,
+        characters: [
+          { name: "Kaelen", cls: "Cleric" },
+          { name: "Vexia", cls: "Brawler" }
+        ],
+        slots: ["0-18","0-19","0-20","0-21","2-18","2-19","2-20","4-19","4-20","4-21","4-22","5-14","5-15","5-18","5-19","5-20","5-21","6-15","6-16","6-18","6-19","6-20"]
+      },
+      sample_2: {
+        id: "sample_2",
+        discord: "Draven",
+        updatedAt: Date.now() - 3600 * 1000 * 24,
+        characters: [
+          { name: "Draven", cls: "Templar" }
+        ],
+        slots: ["0-19","0-20","0-21","1-19","1-20","3-19","3-20","4-19","4-20","4-21","5-18","5-19","5-20","5-21","6-18","6-19","6-20"]
+      },
+      sample_3: {
+        id: "sample_3",
+        discord: "Lyra",
+        updatedAt: Date.now() - 3600 * 1000 * 2,
+        characters: [
+          { name: "Lyra", cls: "Sorcerer" },
+          { name: "Nyx", cls: "Assassin" }
+        ],
+        slots: ["0-18","0-19","0-20","2-19","2-20","2-21","4-18","4-19","4-20","5-13","5-14","5-15","5-19","5-20","6-14","6-15","6-19","6-20"]
+      }
+    };
+
+    let db = null;
+    const isFirebaseConfigured = firebaseConfig.apiKey && firebaseConfig.apiKey !== "YOUR_API_KEY";
+
+    if (isFirebaseConfigured) {
+      try {
+        const app = initializeApp(firebaseConfig);
+        db = getDatabase(app);
+        const playersRef = ref(db, "players");
+        onValue(playersRef, (snapshot) => {
+          const val = snapshot.val();
+          playersData = val || {};
+          loadMeIntoEditor();
+          renderAll();
+        });
+      } catch (err) {
+        console.error("Firebase init error:", err);
+      }
+    } else {
+      const localSaved = localStorage.getItem("ch_local_players");
+      if (localSaved) {
+        playersData = JSON.parse(localSaved);
+      }
+    }
+
+    function formatHour(h) {
+      const hour = ((h % 24) + 24) % 24;
+      if (hour === 0) return "12 AM";
+      if (hour < 12) return `${hour} AM`;
+      if (hour === 12) return "12 PM";
+      return `${hour - 12} PM`;
+    }
+
+    function formatRange(h) {
+      return `${formatHour(h)}–${formatHour((h + 1) % 24)}`;
+    }
+
+    // Convert between Editor display (day, hour) and Canonical PT (day, hour)
+    // ET is 3 hours ahead of PT: 8 PM ET (20) = 5 PM PT (17)
+    function editorToPT(dayIdx, editorHour) {
+      if (editorTZ === "PT") return `${dayIdx}-${editorHour}`;
+      let ptHour = editorHour - 3;
+      let ptDay = dayIdx;
+      if (ptHour < 0) {
+        ptHour += 24;
+        ptDay = (dayIdx + 6) % 7;
+      }
+      return `${ptDay}-${ptHour}`;
+    }
+
+    function ptToEditor(ptSlot) {
+      const [d, h] = ptSlot.split("-").map(Number);
+      if (editorTZ === "PT") return { dayIdx: d, hour: h };
+      let edHour = h + 3;
+      let edDay = d;
+      if (edHour >= 24) {
+        edHour -= 24;
+        edDay = (d + 1) % 7;
+      }
+      return { dayIdx: edDay, hour: edHour };
+    }
+
+    function timeAgo(ts) {
+      if (!ts) return "recently";
+      const diffMins = Math.floor((Date.now() - ts) / 60000);
+      if (diffMins < 60) return "updated today";
+      const diffHours = Math.floor(diffMins / 60);
+      if (diffHours < 24) return "updated today";
+      const diffDays = Math.floor(diffHours / 24);
+      return diffDays === 1 ? "updated 1 day ago" : `updated ${diffDays} days ago`;
+    }
+
+    // Build Class Filter Pills
+    function renderClassPills() {
+      const container = document.getElementById("classPills");
+      const allClasses = ["All", ...AION2_CLASSES];
+      container.innerHTML = allClasses
+        .map(
+          (cls) => `
+          <button class="class-pill ${selectedClass === cls ? "active" : ""}" onclick="selectClass('${cls}')">
+            ${cls}
+          </button>`
+        )
+        .join("");
+    }
+
+    window.selectClass = function (cls) {
+      selectedClass = cls;
+      renderClassPills();
+      renderAll();
+    };
+
+    function getFilteredPlayers() {
+      const query = document.getElementById("searchInput").value.trim().toLowerCase();
+      const all = Object.values(playersData);
+      return all.filter((p) => {
+        const chars = p.characters || [];
+        const matchesClass =
+          selectedClass === "All" || chars.some((c) => c.cls === selectedClass);
+        if (!matchesClass) return false;
+
+        if (!query) return true;
+        const inDiscord = (p.discord || "").toLowerCase().includes(query);
+        const inChars = chars.some(
+          (c) =>
+            (c.name || "").toLowerCase().includes(query) ||
+            (c.cls || "").toLowerCase().includes(query)
+        );
+        return inDiscord || inChars;
+      });
+    }
+
+    window.renderAll = function () {
+      const allPlayers = Object.values(playersData);
+      const filteredPlayers = getFilteredPlayers();
+
+      const totalChars = filteredPlayers.reduce((sum, p) => sum + (p.characters?.length || 0), 0);
+      document.getElementById("countsBadge").textContent =
+        `${filteredPlayers.length} OF ${allPlayers.length} PLAYERS · ${totalChars} CHARACTERS`;
+
+      const me = playersData[myPlayerId];
+      const syncBtn = document.getElementById("syncStatusBtn");
+      if (me && me.discord) {
+        syncBtn.textContent = `@${me.discord}`;
+        syncBtn.classList.add("connected");
+      } else {
+        syncBtn.textContent = "Set My Hours";
+        syncBtn.classList.remove("connected");
+      }
+
+      const mySlots = new Set(me?.slots || []);
+      const highlightedPlayer = highlightedPlayerId ? playersData[highlightedPlayerId] : null;
+      const highlightedSlots = new Set(highlightedPlayer?.slots || []);
+
+      // Update Shared Hours Banner
+      const banner = document.getElementById("sharedBanner");
+      if (highlightedPlayer) {
+        const sharedList = [...mySlots].filter((s) => highlightedSlots.has(s));
+        const dayCounts = new Array(7).fill(0);
+        sharedList.forEach((s) => {
+          const d = Number(s.split("-")[0]);
+          dayCounts[d]++;
+        });
+        let topDayIdx = 0;
+        dayCounts.forEach((cnt, idx) => {
+          if (cnt > dayCounts[topDayIdx]) topDayIdx = idx;
+        });
+
+        const mainChar = highlightedPlayer.characters?.[0];
+        const tag = mainChar
+          ? `@${highlightedPlayer.discord} [${mainChar.cls}]`
+          : `@${highlightedPlayer.discord}`;
+        const mostlyText = sharedList.length > 0 ? `, mostly ${FULL_DAYS[topDayIdx]}` : "";
+        document.getElementById("sharedBannerText").textContent =
+          `Hours you share with ${tag}: ${sharedList.length}h a week${mostlyText}.`;
+        banner.classList.add("visible");
+      } else {
+        banner.classList.remove("visible");
+      }
+
+      // Compute counts per slot across filtered players
+      const slotCounts = {};
+      let maxCount = 0;
+      for (let d = 0; d < 7; d++) {
+        for (let h = 0; h < 24; h++) {
+          const key = `${d}-${h}`;
+          let count = 0;
+          filteredPlayers.forEach((p) => {
+            if ((p.slots || []).includes(key)) count++;
+          });
+          slotCounts[key] = count;
+          if (count > maxCount) maxCount = count;
+        }
+      }
+
+      // Render Heatmap Grid
+      const grid = document.getElementById("heatmapGrid");
+      let html = `<div></div>` + DAYS.map((d) => `<div class="day-header">${d}</div>`).join("");
+
+      for (let h = 0; h < 24; h++) {
+        html += `<div class="hour-label">${formatHour(h)}</div>`;
+        for (let d = 0; d < 7; d++) {
+          const key = `${d}-${h}`;
+          const count = slotCounts[key];
+          let level = 0;
+          if (count > 0 && maxCount > 0) {
+            level = Math.min(6, Math.max(1, Math.ceil((count / maxCount) * 6)));
+          }
+          const isMine = mySlots.has(key);
+          const isShared = highlightedPlayer && isMine && highlightedSlots.has(key);
+          const isDimmed = highlightedPlayer && !isShared;
+
+          html += `
+            <div
+              class="heat-cell heat-${level} ${isMine ? "your-hour" : ""} ${isShared ? "shared-lit" : ""} ${isDimmed ? "dimmed" : ""}"
+              onclick="openHourModal(${d}, ${h})"
+            >${count}</div>
+          `;
+        }
+      }
+      grid.innerHTML = html;
+
+      // Render Dynamic Legend
+      const step = Math.max(1, Math.ceil(maxCount / 6));
+      const legendLabels = [
+        "0",
+        `1–${step}`,
+        `${step + 1}–${step * 2}`,
+        `${step * 2 + 1}–${step * 3}`,
+        `${step * 3 + 1}–${step * 4}`,
+        `${step * 4 + 1}–${step * 5}`,
+        `${step * 5 + 1}+`
+      ];
+      document.getElementById("legendScale").innerHTML = legendLabels
+        .map(
+          (lbl, i) => `
+          <div>
+            <div class="legend-bar heat-${i}"></div>
+            <div>${lbl}</div>
+          </div>`
+        )
+        .join("");
+
+      // Render Best 3 Times
+      const allSlotsRanked = [];
+      for (let d = 0; d < 7; d++) {
+        for (let h = 0; h < 24; h++) {
+          const key = `${d}-${h}`;
+          if (slotCounts[key] > 0) {
+            allSlotsRanked.push({ d, h, count: slotCounts[key] });
+          }
+        }
+      }
+      allSlotsRanked.sort((a, b) => b.count - a.count || a.d - b.d || a.h - b.h);
+      const top3 = allSlotsRanked.slice(0, 3);
+
+      const bestContainer = document.getElementById("bestTimesList");
+      if (top3.length === 0) {
+        bestContainer.innerHTML = `<p style="color:var(--text-dim);font-size:13px;">No matching hours yet.</p>`;
+      } else {
+        bestContainer.innerHTML = top3
+          .map(
+            (item, idx) => `
+            <div class="best-time-card ${idx === 0 ? "rank-1" : ""}" onclick="openHourModal(${item.d}, ${item.h})">
+              <div class="best-left">
+                <div class="best-rank">${idx + 1}</div>
+                <div>
+                  <div class="best-slot">${FULL_DAYS[item.d]} ${formatRange(item.h)}</div>
+                  <div class="best-tz">server time (PT)</div>
+                </div>
+              </div>
+              <div class="best-count">${item.count}</div>
+            </div>`
+          )
+          .join("");
+      }
+
+      // Render Plays When You Do
+      const overlapContainer = document.getElementById("overlapList");
+      if (mySlots.size === 0) {
+        overlapContainer.innerHTML = `
+          <p style="color:var(--text-muted);font-size:13px;">
+            Set your hours in the <strong>Me</strong> tab to see which guildmates overlap with your schedule.
+          </p>`;
+      } else {
+        const overlaps = allPlayers
+          .filter((p) => p.id !== myPlayerId)
+          .map((p) => {
+            const shared = (p.slots || []).filter((s) => mySlots.has(s)).length;
+            return { player: p, shared };
+          })
+          .filter((item) => item.shared > 0)
+          .sort((a, b) => b.shared - a.shared);
+
+        if (overlaps.length === 0) {
+          overlapContainer.innerHTML = `<p style="color:var(--text-dim);font-size:13px;">No overlapping hours found yet.</p>`;
+        } else {
+          const maxShared = overlaps[0].shared;
+          overlapContainer.innerHTML = overlaps
+            .map(({ player, shared }) => {
+              const pct = Math.round((shared / maxShared) * 100);
+              const main = player.characters?.[0];
+              const subText = main
+                ? `@${player.discord} · ${main.cls}${player.characters.length > 1 ? ` +${player.characters.length - 1}` : ""}`
+                : `@${player.discord}`;
+              return `
+                <div class="overlap-row" onclick="highlightSharedPlayer('${player.id}')">
+                  <div class="overlap-info">
+                    <div class="overlap-name">${main ? main.name : player.discord}</div>
+                    <div class="overlap-sub">${subText}</div>
+                  </div>
+                  <div class="overlap-bar-wrap">
+                    <div class="overlap-bar-fill" style="width:${pct}%"></div>
+                  </div>
+                  <div class="overlap-hours">${shared}h</div>
+                </div>`;
+            })
+            .join("");
+        }
+      }
+    };
+
+    // Highlight shared player on heatmap
+    window.highlightSharedPlayer = function (playerId) {
+      highlightedPlayerId = playerId;
+      renderAll();
+      document.getElementById("heatmapCard").scrollIntoView({ behavior: "smooth", block: "start" });
+    };
+
+    window.clearSharedPlayer = function () {
+      highlightedPlayerId = null;
+      renderAll();
+    };
+
+    // Modal: Players You Can Bring
+    window.openHourModal = function (dayIdx, hourIdx) {
+      const slotKey = `${dayIdx}-${hourIdx}`;
+      const available = getFilteredPlayers().filter((p) => (p.slots || []).includes(slotKey));
+
+      document.getElementById("modalKicker").textContent =
+        `EVERY ${FULL_DAYS[dayIdx].toUpperCase()} · SERVER TIME (PT)`;
+      document.getElementById("modalTitle").textContent =
+        `${FULL_DAYS[dayIdx]} ${formatRange(hourIdx)}`;
+
+      // Tally classes across available players' characters
+      const classCounts = {};
+      AION2_CLASSES.forEach((c) => (classCounts[c] = 0));
+      available.forEach((p) => {
+        (p.characters || []).forEach((c) => {
+          if (classCounts[c.cls] !== undefined) classCounts[c.cls]++;
+        });
+      });
+
+      const breakdownHtml = AION2_CLASSES.filter((c) => classCounts[c] > 0)
+        .map((c) => `<div class="breakdown-pill">${c.toUpperCase()} <span>${classCounts[c]}</span></div>`)
+        .join("");
+
+      document.getElementById("modalClassBreakdown").innerHTML =
+        breakdownHtml || `<span style="color:var(--text-dim);font-size:13px;">No classes available this hour.</span>`;
+
+      document.getElementById("modalAvailableHeader").textContent =
+        `AVAILABLE ${available.length} ${available.length === 1 ? "player" : "players"}`;
+
+      document.getElementById("modalRosterList").innerHTML = available
+        .map((p) => {
+          const chars = p.characters || [];
+          const summaryTag = chars.map((c) => c.cls).join(" | ");
+          const charsHtml = chars
+            .map(
+              (c, i) => `
+              <div class="roster-char">
+                ${i === 0 ? '<span class="star">★</span>' : '<span style="margin-left:14px;"></span>'}
+                <strong>${c.name}</strong> · ${c.cls}
+              </div>`
+            )
+            .join("");
+
+          return `
+            <div class="roster-item">
+              <div class="roster-top">
+                <div class="roster-discord">@${p.discord} ${summaryTag ? `[${summaryTag}]` : ""}</div>
+                <div class="roster-updated">${timeAgo(p.updatedAt)}</div>
+              </div>
+              ${charsHtml}
+            </div>`;
+        })
+        .join("");
+
+      document.getElementById("hourModal").classList.add("open");
+    };
+
+    window.closeHourModal = function () {
+      document.getElementById("hourModal").classList.remove("open");
+    };
+
+    // Tab Navigation
+    window.switchTab = function (tab) {
+      document.getElementById("view-hours").classList.toggle("active", tab === "hours");
+      document.getElementById("view-me").classList.toggle("active", tab === "me");
+      document.getElementById("nav-hours").classList.toggle("active", tab === "hours");
+      document.getElementById("nav-me").classList.toggle("active", tab === "me");
+      if (tab === "me") {
+        renderEditGrid();
+      } else {
+        renderAll();
+      }
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    };
+
+    // ME Tab Editor Functions
+    window.setEditorTZ = function (tz) {
+      editorTZ = tz;
+      document.getElementById("tzPT").classList.toggle("active", tz === "PT");
+      document.getElementById("tzET").classList.toggle("active", tz === "ET");
+      document.getElementById("tzHelperText").textContent =
+        tz === "PT"
+          ? "Grid below is in Pacific Time (NA West Server Time)."
+          : "Grid below is in Eastern Time (ET) — your boxes will auto-convert to Pacific Time when saved.";
+      renderEditGrid();
+    };
+
+    window.addCharacterRow = function (name = "", cls = "Templar") {
+      const container = document.getElementById("charInputsContainer");
+      const isFirst = container.children.length === 0;
+      const row = document.createElement("div");
+      row.className = "char-row";
+
+      const options = AION2_CLASSES.map(
+        (c) => `<option value="${c}" ${c === cls ? "selected" : ""}>${c}</option>`
+      ).join("");
+
+      row.innerHTML = `
+        <input type="text" class="form-input char-name-input" placeholder="${isFirst ? "★ Main Character Name" : "Alt Character Name"}" value="${name}" />
+        <select class="form-select char-class-select">${options}</select>
+        ${isFirst ? `<div></div>` : `<button type="button" class="btn-remove-char" onclick="this.parentElement.remove()">✕</button>`}
+      `;
+      container.appendChild(row);
+    };
+
+    function loadMeIntoEditor() {
+      const me = playersData[myPlayerId];
+      const container = document.getElementById("charInputsContainer");
+      container.innerHTML = "";
+      if (me) {
+        document.getElementById("meDiscord").value = me.discord || "";
+        editorSlotsPT = new Set(me.slots || []);
+        (me.characters || []).forEach((c) => addCharacterRow(c.name, c.cls));
+        if ((me.characters || []).length === 0) addCharacterRow();
+      } else {
+        addCharacterRow();
+      }
+      renderEditGrid();
+    }
+
+    function renderEditGrid() {
+      const grid = document.getElementById("editGrid");
+      let html = `<div></div>` + DAYS.map((d) => `<div class="day-header">${d}</div>`).join("");
+
+      for (let h = 0; h < 24; h++) {
+        html += `<div class="hour-label">${formatHour(h)}</div>`;
+        for (let d = 0; d < 7; d++) {
+          const ptKey = editorToPT(d, h);
+          const isChecked = editorSlotsPT.has(ptKey);
+          html += `
+            <div
+              class="edit-cell ${isChecked ? "checked" : ""}"
+              data-pt="${ptKey}"
+              onpointerdown="startDragSlot(event, '${ptKey}')"
+              onpointerenter="dragOverSlot('${ptKey}')"
+            >✓</div>
+          `;
+        }
+      }
+      grid.innerHTML = html;
+    }
+
+    window.startDragSlot = function (e, ptKey) {
+      e.preventDefault();
+      isDragging = true;
+      dragPaintState = !editorSlotsPT.has(ptKey);
+      applySlotPaint(ptKey, dragPaintState);
+    };
+
+    window.dragOverSlot = function (ptKey) {
+      if (!isDragging) return;
+      applySlotPaint(ptKey, dragPaintState);
+    };
+
+    window.addEventListener("pointerup", () => {
+      isDragging = false;
+    });
+
+    function applySlotPaint(ptKey, state) {
+      if (state) {
+        editorSlotsPT.add(ptKey);
+      } else {
+        editorSlotsPT.delete(ptKey);
+      }
+      const el = document.querySelector(`.edit-cell[data-pt="${ptKey}"]`);
+      if (el) el.classList.toggle("checked", state);
+    }
+
+    window.clearEditorHours = function () {
+      editorSlotsPT.clear();
+      renderEditGrid();
+    };
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.style.display = "block";
+      setTimeout(() => (t.style.display = "none"), 2400);
+    }
+
+    window.saveMyProfile = async function () {
+      const discord = document.getElementById("meDiscord").value.trim();
+      if (!discord) {
+        alert("Please enter your Discord name first.");
+        return;
+      }
+
+      const rows = document.querySelectorAll("#charInputsContainer .char-row");
+      const characters = [];
+      rows.forEach((r) => {
+        const name = r.querySelector(".char-name-input").value.trim();
+        const cls = r.querySelector(".char-class-select").value;
+        if (name) characters.push({ name, cls });
+      });
+
+      if (characters.length === 0) {
+        alert("Please enter at least one character name.");
+        return;
+      }
+
+      const payload = {
+        id: myPlayerId,
+        discord,
+        characters,
+        slots: [...editorSlotsPT],
+        updatedAt: Date.now()
+      };
+
+      playersData[myPlayerId] = payload;
+
+      if (db && isFirebaseConfigured) {
+        try {
+          await set(ref(db, `players/${myPlayerId}`), payload);
+          showToast("Schedule saved live!");
+        } catch (err) {
+          console.error(err);
+          alert("Error saving to Firebase. Check your database rules.");
+        }
+      } else {
+        localStorage.setItem("ch_local_players", JSON.stringify(playersData));
+        showToast("Saved locally (connect Firebase to share with guild)!");
+      }
+
+      switchTab("hours");
+    };
+
+    // Initial boot
+    renderClassPills();
+    loadMeIntoEditor();
+    renderAll();
+  </script>
+</body>
+</html>
