@@ -828,7 +828,9 @@
 <!-- Top Header -->
   <header class="topbar">
     <div class="brand">
-      <img src="emblem.png" alt="CH" class="clan-emblem" style="object-fit: cover; padding: 0;">
+      <div class="clan-emblem">
+        <span class="ch" style="font-size: 20px; line-height: 1;">CH</span>
+      </div>
       <div class="brand-title">
         <h1>Crit Happens</h1>
         <p>AION 2 GLOBAL · NA WEST (PT)</p>
@@ -842,7 +844,8 @@
   <!-- TAB 1: HOURS (HEATMAP + BEST TIMES + PLAYS WHEN YOU DO) -->
   <main id="view-hours" class="container view-section active">
     <p class="server-note">
-      Server time is <strong>NA West (PT)</strong>. Counts are players: someone with multiple characters still counts once.
+      Server time is <strong>NA West (PT)</strong>. DIRECTIONS! Eastern time is automatically converted. Click on me or set my hours to set your hours. 
+      You can add alts but the main will be tracked for hours. Star emblem equals somebodys main.
     </p>
     <div id="countsBadge" class="counts-badge">0 OF 0 PLAYERS · 0 CHARACTERS</div>
 
@@ -889,14 +892,14 @@
     <!-- Best Times Card -->
     <section class="card">
       <div class="section-label">Best Times</div>
-      <p class="section-sub">Top 3 hours for these filters</p>
+      <p class="section-sub">Top 3 hours </p>
       <div id="bestTimesList"></div>
     </section>
 
     <!-- Plays When You Do Card -->
     <section class="card">
       <div class="section-label">Plays When You Do</div>
-      <p class="section-sub">Hours a week together · tap a player to light them up</p>
+      <p class="section-sub">Hours a week together · Click a player to highlight their schedule on the heatmap</p>
       <div id="overlapList"></div>
     </section>
   </main>
@@ -905,11 +908,11 @@
   <section id="view-me" class="container view-section">
     <div class="card">
       <div class="section-label">Your Profile</div>
-      <p class="section-sub">Enter your Discord name and Aion 2 character(s).</p>
+      <p class="section-sub"></p>
 
       <div class="form-group">
         <label class="form-label">Discord Name</label>
-        <input type="text" id="meDiscord" class="form-input" placeholder="e.g. Tristen" />
+        <input type="text" id="meDiscord" class="form-input" placeholder="e.g. Asmoslayer" />
       </div>
 
       <div class="form-group">
@@ -923,12 +926,12 @@
           </button>
         </div>
         <p id="tzHelperText" style="font-size: 12px; color: var(--text-muted); margin-top: 6px;">
-          Grid below is in Pacific Time (NA West Server Time).
+          
         </p>
       </div>
 
       <div class="form-group">
-        <label class="form-label">Characters (First is ★ Main, optional Alts below)</label>
+        <label class="form-label">Characters ( Main is ★ , optional Alts below)</label>
         <div id="charInputsContainer"></div>
         <button type="button" class="btn-secondary" onclick="addCharacterRow()">+ Add Alt</button>
       </div>
@@ -1468,7 +1471,7 @@
       ).join("");
 
       row.innerHTML = `
-        <input type="text" class="form-input char-name-input" placeholder="${isFirst ? "★ Main Character Name" : "Alt Character Name"}" value="${name}" />
+        <input type="text" class="form-input char-name-input" placeholder="${isFirst ? "★ Main Character Name in game" : "Alt Character Name"}" value="${name}" />
         <select class="form-select char-class-select">${options}</select>
         ${isFirst ? `<div></div>` : `<button type="button" class="btn-remove-char" onclick="this.parentElement.remove()">✕</button>`}
       `;
