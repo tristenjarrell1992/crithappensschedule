@@ -629,6 +629,13 @@
       color: #ffffff;
     }
 
+    .roster-stats {
+      color: var(--purple-bright);
+      font-size: 12px;
+      font-weight: 700;
+      margin-left: 6px;
+    }
+
     /* ME Tab (Profile + Click-and-Drag Grid) */
     .view-section {
       display: none;
@@ -1009,6 +1016,9 @@
     };
     // =========================================================================
 
+    const WORKER_URL = "https://aion2gscpch.tristenjarrell1992.workers.dev";
+    const DEFAULT_REGION = "naw";
+
     const AION2_CLASSES = [
       "Templar",
       "Gladiator",
@@ -1144,6 +1154,45 @@
       if (diffHours < 24) return "updated today";
       const diffDays = Math.floor(diffHours / 24);
       return diffDays === 1 ? "updated 1 day ago" : `updated ${diffDays} days ago`;
+    }
+
+    function formatStatNumber(val) {
+      const num = Number(val);
+      return Number.isFinite(num) && num > 0 ? num.toLocaleString() : null;
+    }
+
+    function formatCharStats(charObj) {
+      const gs = formatStatNumber(charObj?.gearScore);
+      const cp = formatStatNumber(charObj?.combatPower);
+      if (gs && cp) return `GS ${gs} · CP ${cp}`;
+      if (gs) return `GS ${gs}`;
+      if (cp) return `CP ${cp}`;
+      return "";
+    }
+
+    async function fetchCharacterStatsByName(charName, existingChar = {}) {
+      try {
+        const url = `${WORKER_URL}/?name=${encodeURIComponent(charName)}&region=${encodeURIComponent(DEFAULT_REGION)}`;
+        const res = await fetch(url);
+        if (!res.ok) {
+          return {
+            gearScore: existingChar.gearScore ?? null,
+            combatPower: existingChar.combatPower ?? null
+          };
+        }
+        const data = await res.json();
+        const gs = typeof data?.gearScore === "number" ? data.gearScore : (Number(data?.gearScore) || existingChar.gearScore || null);
+        const cp = typeof data?.combatPower === "number" ? data.combatPower : (Number(data?.combatPower) || existingChar.combatPower || null);
+        return {
+          gearScore: gs || null,
+          combatPower: cp || null
+        };
+      } catch (_) {
+        return {
+          gearScore: existingChar.gearScore ?? null,
+          combatPower: existingChar.combatPower ?? null
+        };
+      }
     }
 
     // Build Class Filter Pills
@@ -1422,13 +1471,15 @@
           const chars = p.characters || [];
           const summaryTag = chars.map((c) => c.cls).join(" | ");
           const charsHtml = chars
-            .map(
-              (c, i) => `
-              <div class="roster-char">
-                ${i === 0 ? '<span class="star">★</span>' : '<span style="margin-left:14px;"></span>'}
-                <strong>${c.name}</strong> · ${c.cls}
-              </div>`
-            )
+            .map((c, i) => {
+              const statsText = formatCharStats(c);
+              return `
+                <div class="roster-char">
+                  ${i === 0 ? '<span class="star">★</span>' : '<span style="margin-left:14px;"></span>'}
+                  <strong>${c.name}</strong> · ${c.cls}
+                  ${statsText ? `<span class="roster-stats">(${statsText})</span>` : ""}
+                </div>`;
+            })
             .join("");
 
           return `
@@ -1575,16 +1626,44 @@
       }
 
       const rows = document.querySelectorAll("#charInputsContainer .char-row");
-      const characters = [];
+      const rawChars = [];
       rows.forEach((r) => {
         const name = r.querySelector(".char-name-input").value.trim();
         const cls = r.querySelector(".char-class-select").value;
-        if (name) characters.push({ name, cls });
+        if (name) rawChars.push({ name, cls });
       });
 
-      if (characters.length === 0) {
+      if (rawChars.length === 0) {
         alert("Please enter at least one character name.");
         return;
+      }
+
+      const saveBtn = document.querySelector("#view-me .btn-primary");
+      const prevBtnText = saveBtn ? saveBtn.textContent : "";
+      if (saveBtn) {
+        saveBtn.disabled = true;
+        saveBtn.textContent = "Checking GS & CP...";
+      }
+
+      const existingChars = playersData[myPlayerId]?.characters || [];
+      const characters = await Promise.all(
+        rawChars.map(async (c) => {
+          const matchedExisting = existingChars.find(
+            (ex) => (ex.name || "").toLowerCase() === c.name.toLowerCase()
+          ) || {};
+          const stats = await fetchCharacterStatsByName(c.name, matchedExisting);
+          return {
+            name: c.name,
+            cls: c.cls,
+            gearScore: stats.gearScore,
+            combatPower: stats.combatPower
+          };
+        })
+      );
+
+      if (saveBtn) {
+        saveBtn.disabled = false;
+        saveBtn.textContent = prevBtnText || "Save My Schedule";
       }
 
       const payload = {
@@ -1600,7 +1679,7 @@
       if (db && isFirebaseConfigured) {
         try {
           await set(ref(db, `players/${myPlayerId}`), payload);
-          showToast("Schedule saved live!");
+          showToast("Schedule & stats saved live!");
         } catch (err) {
           console.error(err);
           alert("Error saving to Firebase. Check your database rules.");
