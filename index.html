@@ -845,7 +845,7 @@
   <main id="view-hours" class="container view-section active">
     <p class="server-note">
       Server time is <strong>NA West (PT)</strong>. DIRECTIONS! Eastern time is automatically converted. Click on me or set my hours to set your hours. 
-      You can add alts but the main will be tracked for hours. Star emblem equals somebodys main.
+      You can add alts but the main will be tracked for hours. ★ = main character.
       Add the hours you think youll be on and the hours your normally on. Doesnt have to be perfect TY! :D
     </p>
     <div id="countsBadge" class="counts-badge">0 OF 0 PLAYERS · 0 CHARACTERS</div>
@@ -932,7 +932,7 @@
       </div>
 
       <div class="form-group">
-        <label class="form-label">Characters ( Main is ★ , optional Alts below)</label>
+        <label class="form-label">Characters ( Main is ★ , optional alts below)</label>
         <div id="charInputsContainer"></div>
         <button type="button" class="btn-secondary" onclick="addCharacterRow()">+ Add Alt</button>
       </div>
@@ -1472,7 +1472,7 @@
       ).join("");
 
       row.innerHTML = `
-        <input type="text" class="form-input char-name-input" placeholder="${isFirst ? "★ Main Character Name in game" : "Alt Character Name"}" value="${name}" />
+        <input type="text" class="form-input char-name-input" placeholder="${isFirst ? "★ Main character name in game" : "Alt Character Name"}" value="${name}" />
         <select class="form-select char-class-select">${options}</select>
         ${isFirst ? `<div></div>` : `<button type="button" class="btn-remove-char" onclick="this.parentElement.remove()">✕</button>`}
       `;
