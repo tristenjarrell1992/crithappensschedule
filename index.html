@@ -844,7 +844,7 @@
   <!-- TAB 1: HOURS (HEATMAP + BEST TIMES + PLAYS WHEN YOU DO) -->
   <main id="view-hours" class="container view-section active">
     <p class="server-note">
-      Server time is <strong>NA West (PT)</strong>. DIRECTIONS! Eastern time is automatically converted. Click on me or set my hours to set your hours. 
+      Server time is <strong>NA West (PT)</strong>. DIRECTIONS! Non-Pacific times are automatically converted. Click on me or set my hours to set your hours. 
       You can add alts but the main will be tracked for hours. ★ = main character.
       Add the hours you think youll be on and the hours your normally on. Doesnt have to be perfect TY! :D
     </p>
@@ -872,7 +872,7 @@
       <div class="section-label">Weekly Heatmap</div>
       <p class="section-sub">Click an hour to see who is available (PT)</p>
 
-      <!-- Shared Hours Banner (appears when clicking a player under Plays When You Do) -->
+      <!-- Shared Hours Highlight Banner (appears when clicking a player under Plays When You Do) -->
       <div id="sharedBanner" class="shared-banner">
         <div id="sharedBannerText" class="shared-banner-text"></div>
         <button class="btn-show-everyone" onclick="clearSharedPlayer()">Show everyone</button>
@@ -921,6 +921,12 @@
         <div class="tz-toggle">
           <button type="button" id="tzPT" class="tz-btn active" onclick="setEditorTZ('PT')">
             Pacific Time (PT · Server)
+          </button>
+          <button type="button" id="tzMT" class="tz-btn" onclick="setEditorTZ('MT')">
+            Mountain Time (MT · +1h)
+          </button>
+          <button type="button" id="tzCT" class="tz-btn" onclick="setEditorTZ('CT')">
+            Central Time (CT · +2h)
           </button>
           <button type="button" id="tzET" class="tz-btn" onclick="setEditorTZ('ET')">
             Eastern Time (ET · +3h)
@@ -1018,9 +1024,16 @@
     const DAYS = ["MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN"];
     const FULL_DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
 
+    const TZ_CONFIG = {
+      PT: { offset: 0, helper: "Grid below is in Pacific Time (NA West Server Time)." },
+      MT: { offset: 1, helper: "Grid below is in Mountain Time (MT) — your boxes will auto-convert to Pacific Time when saved." },
+      CT: { offset: 2, helper: "Grid below is in Central Time (CT) — your boxes will auto-convert to Pacific Time when saved." },
+      ET: { offset: 3, helper: "Grid below is in Eastern Time (ET) — your boxes will auto-convert to Pacific Time when saved." }
+    };
+
     let selectedClass = "All";
     let highlightedPlayerId = null;
-    let editorTZ = "PT"; // "PT" or "ET"
+    let editorTZ = "PT"; // "PT", "MT", "CT", or "ET"
     let editorSlotsPT = new Set(); // Always stored canonically as "dayIdx-hourPT" (0-6, 0-23)
     let isDragging = false;
     let dragPaintState = true;
@@ -1098,10 +1111,10 @@
     }
 
     // Convert between Editor display (day, hour) and Canonical PT (day, hour)
-    // ET is 3 hours ahead of PT: 8 PM ET (20) = 5 PM PT (17)
     function editorToPT(dayIdx, editorHour) {
-      if (editorTZ === "PT") return `${dayIdx}-${editorHour}`;
-      let ptHour = editorHour - 3;
+      const offset = TZ_CONFIG[editorTZ]?.offset || 0;
+      if (offset === 0) return `${dayIdx}-${editorHour}`;
+      let ptHour = editorHour - offset;
       let ptDay = dayIdx;
       if (ptHour < 0) {
         ptHour += 24;
@@ -1112,8 +1125,9 @@
 
     function ptToEditor(ptSlot) {
       const [d, h] = ptSlot.split("-").map(Number);
-      if (editorTZ === "PT") return { dayIdx: d, hour: h };
-      let edHour = h + 3;
+      const offset = TZ_CONFIG[editorTZ]?.offset || 0;
+      if (offset === 0) return { dayIdx: d, hour: h };
+      let edHour = h + offset;
       let edDay = d;
       if (edHour >= 24) {
         edHour -= 24;
@@ -1451,13 +1465,12 @@
 
     // ME Tab Editor Functions
     window.setEditorTZ = function (tz) {
+      if (!TZ_CONFIG[tz]) tz = "PT";
       editorTZ = tz;
-      document.getElementById("tzPT").classList.toggle("active", tz === "PT");
-      document.getElementById("tzET").classList.toggle("active", tz === "ET");
-      document.getElementById("tzHelperText").textContent =
-        tz === "PT"
-          ? "Grid below is in Pacific Time (NA West Server Time)."
-          : "Grid below is in Eastern Time (ET) — your boxes will auto-convert to Pacific Time when saved.";
+      ["PT", "MT", "CT", "ET"].forEach((code) => {
+        document.getElementById(`tz${code}`).classList.toggle("active", code === tz);
+      });
+      document.getElementById("tzHelperText").textContent = TZ_CONFIG[tz].helper;
       renderEditGrid();
     };
 
