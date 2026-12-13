@@ -854,7 +854,6 @@
       Server time is <strong>NA West (PT)</strong>. DIRECTIONS! Non-Pacific times are automatically converted. Click on me or set my hours to set your hours. 
       You can add alts but the main will be tracked for hours. ★ = main character.
       Add the hours you think youll be on and the hours your normally on. Doesnt have to be perfect TY! :D
-      GS and CP automatically refresh when you open the page, up to once every 12 hours. The Refresh GS & CP button in ME is just to refresh your own stats, and I'm planning to remove it later.
     </p>
     <div id="countsBadge" class="counts-badge">0 OF 0 PLAYERS · 0 CHARACTERS</div>
 
@@ -950,9 +949,7 @@
         <div id="charInputsContainer"></div>
         <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
           <button type="button" class="btn-secondary" onclick="addCharacterRow()">+ Add Alt</button>
-          <button type="button" id="refreshStatsBtn" class="btn-secondary" onclick="refreshMyStats()">Refresh GS &amp; CP</button>
         </div>
-        <p id="statsRefreshStatus" style="font-size: 12px; color: var(--text-muted); margin-top: 8px;"></p>
       </div>
     </div>
 
@@ -1769,89 +1766,6 @@
       }
 
       switchTab("hours");
-    };
-
-    window.refreshMyStats = async function () {
-      const btn = document.getElementById("refreshStatsBtn");
-      const statusEl = document.getElementById("statsRefreshStatus");
-      const existing = playersData[myPlayerId] || {};
-      const existingChars = existing.characters || [];
-
-      const rows = document.querySelectorAll("#charInputsContainer .char-row");
-      const inputChars = [];
-      rows.forEach((r) => {
-        const name = r.querySelector(".char-name-input")?.value.trim();
-        const cls = r.querySelector(".char-class-select")?.value;
-        if (name) inputChars.push({ name, cls });
-      });
-
-      const targetChars = inputChars.length > 0 ? inputChars : existingChars;
-      if (targetChars.length === 0) {
-        if (statusEl) statusEl.textContent = "Enter a character name first to refresh stats.";
-        return;
-      }
-
-      const prevText = btn ? btn.textContent : "Refresh GS & CP";
-      if (btn) {
-        btn.disabled = true;
-        btn.textContent = "Refreshing...";
-      }
-      if (statusEl) statusEl.textContent = "Checking NCSOFT stats...";
-
-      const updatedChars = await Promise.all(
-        targetChars.map(async (c) => {
-          const matchedExisting = existingChars.find(
-            (ex) => (ex.name || "").toLowerCase() === c.name.toLowerCase()
-          ) || {};
-          const stats = await fetchCharacterStatsByName(c.name, matchedExisting);
-          return {
-            name: c.name,
-            cls: c.cls || matchedExisting.cls || "Templar",
-            gearScore: stats.gearScore,
-            combatPower: stats.combatPower,
-            lastStatSync: Date.now()
-          };
-        })
-      );
-
-      if (btn) {
-        btn.disabled = false;
-        btn.textContent = prevText;
-      }
-
-      const discordVal = document.getElementById("meDiscord")?.value.trim() || existing.discord || "";
-      const payload = {
-        id: myPlayerId,
-        discord: discordVal,
-        characters: updatedChars,
-        slots: editorSlotsPT.size > 0 ? [...editorSlotsPT] : (existing.slots || []),
-        updatedAt: existing.updatedAt || Date.now()
-      };
-
-      playersData[myPlayerId] = payload;
-
-      if (discordVal || existing.discord) {
-        if (db && isFirebaseConfigured) {
-          try {
-            await set(ref(db, `players/${myPlayerId}`), payload);
-          } catch (err) {
-            console.error(err);
-          }
-        } else {
-          localStorage.setItem("ch_local_players", JSON.stringify(playersData));
-        }
-      }
-
-      const summary = updatedChars
-        .map((c) => {
-          const formatted = formatCharStats(c);
-          return `${c.name}: ${formatted || "No stats found"}`;
-        })
-        .join(" · ");
-
-      if (statusEl) statusEl.textContent = summary;
-      showToast("GS & CP refreshed!");
-      renderAll();
     };
 
     // Initial boot
